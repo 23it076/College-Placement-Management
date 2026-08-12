@@ -1,6 +1,7 @@
 const Student = require('../models/Student');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const { logSecurityEvent } = require('../utils/auditLogger');
 
 // @desc    Register a new student/admin
 // @route   POST /api/auth/signup
@@ -16,10 +17,15 @@ const registerUser = async (req, res) => {
     try {
         // Enforce role restrictions
         if (role === 'admin' || role === 'superadmin') {
-            // Note: In a true secure environment, this endpoint should not be public at all.
-            // Since it is public here, to correctly restrict admin creation, we check if the requester is a superadmin. 
-            // If they aren't authenticated with a token (public signup), we reject admin/superadmin creation.
             if (!req.user || req.user.role !== 'superadmin') {
+                logSecurityEvent({
+                    eventType: 'ROLE_ACCESS_DENIED',
+                    req,
+                    actorEmail: email,
+                    success: false,
+                    severity: 'HIGH',
+                    metadata: { attemptedRole: role, reason: 'Unauthorized admin creation attempt' }
+                });
                 return res.status(403).json({ message: 'Only a superadmin can create an admin or superadmin account' });
             }
         }
@@ -42,6 +48,14 @@ const registerUser = async (req, res) => {
         });
 
         if (user) {
+            logSecurityEvent({
+                eventType: 'USER_REGISTERED',
+                req,
+                actor: user,
+                severity: 'LOW',
+                metadata: { registeredRole: user.role }
+            });
+
             res.status(201).json({
                 _id: user._id,
                 name: user.name,
@@ -72,6 +86,13 @@ const authUser = async (req, res) => {
         const user = await Student.findOne({ email }).select('+password');
 
         if (user && (await user.matchPassword(password))) {
+            logSecurityEvent({
+                eventType: 'LOGIN_SUCCESS',
+                req,
+                actor: user,
+                severity: 'LOW',
+            });
+
             res.json({
                 _id: user._id,
                 name: user.name,
@@ -81,6 +102,14 @@ const authUser = async (req, res) => {
                 token: generateToken(user._id, user.role),
             });
         } else {
+            logSecurityEvent({
+                eventType: 'LOGIN_FAILURE',
+                req,
+                actorEmail: email,
+                success: false,
+                severity: 'MEDIUM',
+            });
+
             res.status(401).json({ message: 'Invalid email or password' });
         }
     } catch (error) {
@@ -114,6 +143,13 @@ const changePassword = async (req, res) => {
         user.password = newPassword;
         user.isFirstLogin = false; // Flag that password has been changed
         await user.save();
+
+        logSecurityEvent({
+            eventType: 'PASSWORD_CHANGE',
+            req,
+            actor: user,
+            severity: 'MEDIUM',
+        });
 
         res.json({ message: 'Password updated successfully' });
     } catch (error) {

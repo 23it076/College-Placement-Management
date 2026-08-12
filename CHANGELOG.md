@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added - Secure Assessment UI & Browser Integrity Monitor (CH-008)
+- Built the dedicated **Secure Assessment Mode** active exam page (`TakeAssessment.jsx`), hiding standard navigation elements and enforcing high-focus layout rules.
+- Implemented real-time synced countdown timer component (`AssessmentTimer.jsx`) with warning state color shifts when remaining duration is under 5 minutes.
+- Created `QuestionCard.jsx` displaying question text, choices, marks, negative marks, and action controls for marking questions for review or clearing selections.
+- Developed `SecurityWarningModal.jsx` modal overlay alerting candidates upon browser event violations (tab switching, exiting full screen, clipboard usage).
+- Integrated event listeners (`visibilitychange`, `fullscreenchange`, `copy`, `paste`, `contextmenu`) automatically logging security violation events to `/api/security/logs`.
+- Registered route `/assessments/:id/take` in `App.jsx`.
+
 ### Added - Server-Side Exam Session & Evaluation Engine (CH-007)
 - Created `AssessmentAttempt` Mongoose model to track exam state (`IN_PROGRESS`, `SUBMITTED`, `AUTO_SUBMITTED`), answers, scores, and security violation counts.
 - Implemented `attemptController.js` providing secure backend endpoints: `POST /api/attempts/start`, `POST /api/attempts/:id/submit`, and `GET /api/attempts/:id/result`.

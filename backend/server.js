@@ -71,6 +71,7 @@ app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/security', require('./routes/securityRoutes'));
 app.use('/api/questions', require('./routes/questionRoutes'));
 app.use('/api/assessments', require('./routes/assessmentRoutes'));
+app.use('/api/attempts', require('./routes/attemptRoutes'));
 
 // Centralized Error handler
 app.use((err, req, res, next) => {

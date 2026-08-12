@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added - Server-Side Exam Session & Evaluation Engine (CH-007)
+- Created `AssessmentAttempt` Mongoose model to track exam state (`IN_PROGRESS`, `SUBMITTED`, `AUTO_SUBMITTED`), answers, scores, and security violation counts.
+- Implemented `attemptController.js` providing secure backend endpoints: `POST /api/attempts/start`, `POST /api/attempts/:id/submit`, and `GET /api/attempts/:id/result`.
+- Built server-side evaluation engine calculating scores dynamically based on correct options, individual question negative marks, and fallback assessment negative marking rates.
+- Enforced candidate attempt limits (e.g., maximum 1 attempt) and validated attempt start eligibility.
+- Developed an auto-submit time-validation lock ensuring attempts submitted past duration + grace period are marked `AUTO_SUBMITTED`.
+- Added backend integration test suite `test_exam_evaluation.js` covering limits, negative marks logic, and time boundaries (4/4 tests passing).
 ### Added - Assessment Management & Scheduling API (CH-006)
 - Created `assessmentController.js` and `assessmentRoutes.js` with CRUD and scheduling endpoints: `POST /api/assessments`, `GET /api/assessments`, `GET /api/assessments/:id`, `PUT /api/assessments/:id`, and `POST /api/assessments/:id/publish`.
 - Implemented robust RBAC authorization: admins can fully manage and view assessments, while students are restricted to only viewing published assessments they are eligible for.

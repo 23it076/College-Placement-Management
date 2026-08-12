@@ -16,15 +16,15 @@
 
 ## Project Progress Summary
 - **Total Tasks**: 27
-- **Completed**: 6
+- **Completed**: 7
 - **In Progress**: 0
-- **Pending**: 21
-- **Current Phase**: Phase 2 — Assessment Data Foundation
+- **Pending**: 20
+- **Current Phase**: Phase 3 — Secure Aptitude Examination
 
 ---
 
 ## Current Work
-No task is currently in progress. Tasks `CH-001` through `CH-006` have been completed. The next eligible task is `CH-007`.
+No task is currently in progress. Tasks `CH-001` through `CH-007` have been completed. The next eligible task is `CH-008`.
 
 ---
 
@@ -292,7 +292,7 @@ PR: N/A
 # Phase 3 — Secure Aptitude Examination
 
 ## CH-007 — Server-Side Exam Session & Evaluation Engine
-Status: ⬜ Pending  
+Status: ✅ Completed  
 Priority: P1  
 Area: Backend Engine  
 Depends On: CH-006  
@@ -310,17 +310,25 @@ Build the server-side assessment session controller and grading engine (`Assessm
 - Do not trust client-side score calculations. All evaluation MUST occur server-side.
 
 ### Acceptance Criteria
-- [ ] Server-side grading accurately computes score including negative marks.
-- [ ] Attempt limits enforced (e.g., max 1 attempt per candidate).
-- [ ] Auto-submit triggered when server time exceeds duration + grace period.
+- [x] Server-side grading accurately computes score including negative marks.
+- [x] Attempt limits enforced (e.g., max 1 attempt per candidate).
+- [x] Auto-submit triggered when server time exceeds duration + grace period.
 
 ### Validation
-- Unit tests validating score calculation logic and time boundary conditions.
+- [x] Unit tests validating score calculation logic and time boundary conditions. Executed `test_exam_evaluation.js` (4/4 tests passed).
 
 ### Files / Areas
 - `backend/models/AssessmentAttempt.js`
 - `backend/controllers/attemptController.js`
 - `backend/routes/attemptRoutes.js`
+- `backend/test_exam_evaluation.js`
+- `backend/server.js`
+
+### Completion Record
+Completed By: Antigravity AI Assistant  
+Completed Date: 2026-08-12  
+Commit: feature/CH-007-exam-evaluation-engine  
+PR: N/A
 
 ---
 

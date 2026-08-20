@@ -236,12 +236,12 @@ const Profile = () => {
                                                     skills: res.data.student.skills.join(', ')
                                                 }));
                                                 toast.success(
-                                                    <div>
-                                                        <strong>AI Parser Analysis:</strong> {res.data.aiAnalysis.notes}<br />
-                                                        <strong>Detected Skills:</strong> {res.data.aiAnalysis.detectedSkills.join(', ')}
-                                                    </div>,
-                                                    { duration: 6000 }
-                                                );
+                                                     <div>
+                                                         <strong>Resume Parsed:</strong> Resume uploaded and parsed successfully.<br />
+                                                         <strong>Detected Skills:</strong> {res.data.parsedResume.detectedSkills.join(', ')}
+                                                     </div>,
+                                                     { duration: 6000 }
+                                                 );
                                             } catch (err) {
                                                 toast.error('Failed to upload resume: ' + (err.response?.data?.message || err.message));
                                             } finally {

@@ -1,4 +1,6 @@
 const Student = require('../models/Student');
+const { parseResume } = require('../utils/resumeParser');
+const { logSecurityEvent } = require('../utils/auditLogger');
 
 // @desc    Get student profile
 // @route   GET /api/students/profile
@@ -143,24 +145,33 @@ const uploadResume = async (req, res) => {
 
         student.resume = `/${req.file.path.replace(/\\/g, '/')}`;
 
-        // MOCK AI Parser Logic
-        // In a real scenario, this would call OpenAI or pdf-parse to extract skills, text, etc.
-        const mockParsedKeywords = ['React', 'Node.js', 'MongoDB', 'JavaScript', 'Problem Solving', 'Teamwork'];
-        const mockSuggestedCgpa = 8.5;
+        // Real PDF parsing and text extraction pipeline
+        const parsedData = await parseResume(req.file.path);
 
-        // We aren't necessarily overwriting their skills automatically unless desired,
-        // but let's just return the mock data so the frontend can show it or we just save it.
-        student.skills = [...new Set([...student.skills, ...mockParsedKeywords.slice(0, 3)])];
+        // Update student skills with newly detected skills
+        student.skills = [...new Set([...student.skills, ...parsedData.detectedSkills])];
 
         const updatedStudent = await student.save();
+
+        // Log the security audit event
+        await logSecurityEvent({
+            eventType: 'RESUME_UPLOAD',
+            req,
+            success: true,
+            severity: 'LOW',
+            metadata: {
+                fileName: req.file.originalname,
+                fileSize: req.file.size
+            }
+        });
 
         res.json({
             message: 'Resume uploaded and parsed successfully',
             student: updatedStudent,
-            aiAnalysis: {
-                detectedSkills: mockParsedKeywords,
-                confidenceScore: '92%',
-                notes: 'Mock parsing complete. Requires a live API key for real PDF parsing.'
+            parsedResume: {
+                rawText: parsedData.rawText,
+                sections: parsedData.sections,
+                detectedSkills: parsedData.detectedSkills
             }
         });
 

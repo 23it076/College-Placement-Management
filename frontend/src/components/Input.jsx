@@ -2,6 +2,7 @@ import React from 'react';
 
 const Input = ({
     label,
+    id,
     type = 'text',
     placeholder,
     value,
@@ -10,10 +11,13 @@ const Input = ({
     className = '',
     ...rest
 }) => {
+    const inputId = id || (label ? label.toLowerCase().replace(/[^a-z0-9]/g, '-') : undefined);
+
     return (
         <div className={`flex flex-col gap-2 ${className}`}>
-            {label && <label className="text-sm font-medium text-slate-400 ml-1">{label}</label>}
+            {label && <label htmlFor={inputId} className="text-sm font-medium text-slate-400 ml-1">{label}</label>}
             <input
+                id={inputId}
                 type={type}
                 placeholder={placeholder}
                 value={value}

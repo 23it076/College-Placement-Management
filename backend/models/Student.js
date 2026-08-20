@@ -51,6 +51,10 @@ const studentSchema = new mongoose.Schema({
         type: Number,
         default: 0,
     },
+    batch: {
+        type: Number,
+        default: 2026,
+    },
     companyId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Company',

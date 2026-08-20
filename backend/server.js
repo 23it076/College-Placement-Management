@@ -72,11 +72,22 @@ app.use('/api/security', require('./routes/securityRoutes'));
 app.use('/api/questions', require('./routes/questionRoutes'));
 app.use('/api/assessments', require('./routes/assessmentRoutes'));
 app.use('/api/attempts', require('./routes/attemptRoutes'));
+app.use('/api/practice', require('./routes/practiceRoutes'));
+app.use('/api/contests', require('./routes/contestRoutes'));
+app.use('/api/resume-analysis', require('./routes/resumeAnalysisRoutes'));
+app.use('/api/skills', require('./routes/skillGapRoutes'));
+app.use('/api/announcements', require('./routes/announcementRoutes'));
+app.use('/api/messages', require('./routes/messageRoutes'));
+app.use('/api/analytics', require('./routes/analyticsRoutes'));
 
 // Centralized Error handler
 app.use((err, req, res, next) => {
     console.error('SERVER ERROR:', err);
-    res.status(err.status || 500).json({
+    let statusCode = err.status || 500;
+    if (err.name === 'CastError' || err.name === 'ValidationError') {
+        statusCode = 400;
+    }
+    res.status(statusCode).json({
         message: err.message || 'Internal Server Error',
         stack: process.env.NODE_ENV === 'production' ? null : err.stack,
     });

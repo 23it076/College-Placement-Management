@@ -17,6 +17,7 @@ const securityEventSchema = new mongoose.Schema({
             'DATA_ACCESS',
             'SECURITY_CONFIGURATION_CHANGE',
             'RESUME_UPLOAD',
+            'RESUME_ANALYSIS',
             'RESUME_DOWNLOAD',
             'EXAM_STARTED',
             'EXAM_SUBMITTED',

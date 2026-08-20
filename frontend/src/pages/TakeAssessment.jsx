@@ -27,10 +27,12 @@ const TakeAssessment = () => {
     violationCountRef.current = violationCount;
 
     // Fetch assessment details and start/resume attempt
+    const getToken = () => localStorage.getItem('token') || (JSON.parse(localStorage.getItem('user') || '{}')?.token);
+
     useEffect(() => {
         const initExam = async () => {
             try {
-                const token = localStorage.getItem('token');
+                const token = getToken();
                 const config = { headers: { Authorization: `Bearer ${token}` } };
 
                 // 1. Fetch assessment
@@ -75,7 +77,7 @@ const TakeAssessment = () => {
         setWarningModalOpen(true);
 
         try {
-            const token = localStorage.getItem('token');
+            const token = getToken();
             await axios.post('/api/security/logs', {
                 eventType: type,
                 severity: 'MEDIUM',
@@ -163,7 +165,7 @@ const TakeAssessment = () => {
 
         setIsSubmitting(true);
         try {
-            const token = localStorage.getItem('token');
+            const token = getToken();
 
             // Format answers array
             const answersArray = assessment.questions.map(q => ({

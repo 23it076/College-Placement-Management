@@ -12,8 +12,9 @@ const Dashboard = () => {
         <div className="min-h-screen bg-slate-950 pt-24 text-slate-100">
             <Navbar />
             <main>
-                {user?.role === 'admin' ? <AdminDashboard /> : user?.role === 'hr' ? <HRDashboard /> : <StudentDashboard />}
+                {user?.role === 'admin' || user?.role === 'superadmin' ? <AdminDashboard /> : user?.role === 'hr' ? <HRDashboard /> : <StudentDashboard />}
             </main>
+
         </div>
     );
 };

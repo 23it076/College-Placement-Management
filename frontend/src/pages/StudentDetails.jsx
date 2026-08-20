@@ -43,7 +43,7 @@ const StudentDetails = () => {
             <div className="min-h-screen bg-slate-950 pt-24 text-slate-100 flex flex-col items-center justify-center p-8">
                 <Navbar />
                 <div className="text-red-400 mb-4">{error}</div>
-                <Button onClick={() => navigate('/manage-students')}>Go Back</Button>
+                <Button onClick={() => navigate('/students')}>Go Back</Button>
             </div>
         );
     }
@@ -54,9 +54,10 @@ const StudentDetails = () => {
             <div className="p-8 max-w-4xl mx-auto space-y-8">
                 <header className="flex items-center gap-4">
                     <button
-                        onClick={() => navigate('/manage-students')}
+                        onClick={() => navigate('/students')}
                         className="p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors"
                     >
+
                         <ArrowLeft size={20} />
                     </button>
                     <div>

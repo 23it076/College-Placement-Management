@@ -68,4 +68,39 @@ const getSecurityLogs = async (req, res) => {
     }
 };
 
-module.exports = { getSecurityLogs };
+// @desc    Log a security event from client (e.g. TAB_SWITCH, FULLSCREEN_EXIT, COPY_ATTEMPT)
+// @route   POST /api/security/logs
+// @access  Private
+const createSecurityEvent = async (req, res) => {
+    try {
+        const { eventType, severity = 'MEDIUM', metadata = {} } = req.body;
+        const validClientEvents = [
+            'TAB_SWITCH',
+            'FULLSCREEN_EXIT',
+            'COPY_ATTEMPT',
+            'PASTE_ATTEMPT',
+            'MULTIPLE_SESSION',
+        ];
+
+        if (!eventType || !validClientEvents.includes(eventType)) {
+            return res.status(400).json({ message: 'Invalid client security event type' });
+        }
+
+        await logSecurityEvent({
+            eventType,
+            req,
+            actor: req.user,
+            actorRole: req.user.role,
+            severity,
+            metadata,
+        });
+
+        res.status(201).json({ success: true, message: 'Security event recorded' });
+    } catch (error) {
+        console.error('Record Security Event Error:', error);
+        res.status(500).json({ message: 'Server error recording security event' });
+    }
+};
+
+module.exports = { getSecurityLogs, createSecurityEvent };
+

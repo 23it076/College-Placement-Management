@@ -210,8 +210,158 @@ const getAttemptResult = async (req, res) => {
     }
 };
 
+// @desc    Get assessment report (all attempts for an assessment)
+// @route   GET /api/attempts/assessment/:assessmentId/report
+// @access  Private/Admin
+const getAssessmentReport = async (req, res) => {
+    try {
+        const { assessmentId } = req.params;
+
+        const assessment = await Assessment.findById(assessmentId);
+        if (!assessment) {
+            return res.status(404).json({ message: 'Assessment not found' });
+        }
+
+        const attempts = await AssessmentAttempt.find({ assessmentId })
+            .populate('studentId', 'name email department cgpa')
+            .sort({ totalScore: -1, submitTime: 1 });
+
+        res.json({
+            assessment: {
+                _id: assessment._id,
+                title: assessment.title,
+                totalMarks: assessment.totalMarks,
+                passingMarks: assessment.passingMarks,
+                durationMinutes: assessment.durationMinutes
+            },
+            totalCandidates: attempts.length,
+            attempts
+        });
+    } catch (error) {
+        console.error('Get Assessment Report Error:', error);
+        res.status(500).json({ message: 'Server error generating assessment report' });
+    }
+};
+
+// @desc    Export assessment report to Excel spreadsheet
+// @route   GET /api/attempts/assessment/:assessmentId/export
+// @access  Private/Admin
+const exportAssessmentReportExcel = async (req, res) => {
+    try {
+        const ExcelJS = require('exceljs');
+        const { assessmentId } = req.params;
+
+        const assessment = await Assessment.findById(assessmentId);
+        if (!assessment) {
+            return res.status(404).json({ message: 'Assessment not found' });
+        }
+
+        const attempts = await AssessmentAttempt.find({ assessmentId })
+            .populate('studentId', 'name email department cgpa')
+            .sort({ totalScore: -1, submitTime: 1 });
+
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Assessment Report');
+
+        worksheet.columns = [
+            { header: 'Rank', key: 'rank', width: 8 },
+            { header: 'Student Name', key: 'name', width: 25 },
+            { header: 'Email', key: 'email', width: 30 },
+            { header: 'Department', key: 'department', width: 20 },
+            { header: 'Score', key: 'score', width: 12 },
+            { header: 'Status', key: 'status', width: 15 },
+            { header: 'Result', key: 'result', width: 12 },
+            { header: 'Violations', key: 'violations', width: 12 },
+            { header: 'Submitted At', key: 'submittedAt', width: 22 },
+        ];
+
+        // Style header row
+        worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFF' } };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: '1E293B' },
+        };
+
+        attempts.forEach((att, index) => {
+            const isPassed = att.totalScore >= (assessment.passingMarks || 0);
+            worksheet.addRow({
+                rank: index + 1,
+                name: att.studentId ? att.studentId.name : 'N/A',
+                email: att.studentId ? att.studentId.email : 'N/A',
+                department: att.studentId ? att.studentId.department : 'N/A',
+                score: att.totalScore,
+                status: att.status,
+                result: isPassed ? 'PASSED' : 'FAILED',
+                violations: att.securityViolations || 0,
+                submittedAt: att.submitTime ? new Date(att.submitTime).toLocaleString() : 'In Progress'
+            });
+        });
+
+        res.setHeader(
+            'Content-Type',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+        res.setHeader(
+            'Content-Disposition',
+            `attachment; filename="Assessment_Report_${assessment._id}.xlsx"`
+        );
+
+        await workbook.xlsx.write(res);
+        res.end();
+    } catch (error) {
+        console.error('Export Assessment Report Error:', error);
+        res.status(500).json({ message: 'Server error exporting assessment report' });
+    }
+};
+
+// @desc    Get current student's latest attempt result for an assessment
+// @route   GET /api/attempts/assessment/:assessmentId/my-result
+// @access  Private/Student
+const getMyAssessmentResult = async (req, res) => {
+    try {
+        const { assessmentId } = req.params;
+        const studentId = req.user._id;
+
+        const attempt = await AssessmentAttempt.findOne({
+            assessmentId,
+            studentId,
+            status: { $in: ['SUBMITTED', 'AUTO_SUBMITTED'] }
+        })
+            .sort({ submitTime: -1, createdAt: -1 })
+            .populate('assessmentId', 'title description totalMarks passingMarks showResultsImmediately')
+            .populate({
+                path: 'answers.questionId',
+                select: 'questionText options correctOptionIndex explanation topic marks negativeMarks'
+            });
+
+        if (!attempt) {
+            return res.status(404).json({ message: 'No completed attempt found for this assessment' });
+        }
+
+        if (attempt.assessmentId && !attempt.assessmentId.showResultsImmediately) {
+            return res.json({
+                _id: attempt._id,
+                status: attempt.status,
+                startTime: attempt.startTime,
+                submitTime: attempt.submitTime,
+                message: 'Results are not available immediately for this assessment.'
+            });
+        }
+
+        res.json(attempt);
+    } catch (error) {
+        console.error('Get My Assessment Result Error:', error);
+        res.status(500).json({ message: 'Server error retrieving your assessment result' });
+    }
+};
+
 module.exports = {
     startAttempt,
     submitAttempt,
-    getAttemptResult
+    getAttemptResult,
+    getMyAssessmentResult,
+    getAssessmentReport,
+    exportAssessmentReportExcel
 };
+

@@ -29,13 +29,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage,
-    fileFilter: function (req, file, cb) {
-        if (file.mimetype === 'application/pdf') {
-            cb(null, true);
-        } else {
-            cb(new Error('Only PDFs are allowed'));
-        }
-    }
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
 });
 
 console.log('Routes: getStudentById type:', typeof getStudentById);
@@ -45,10 +39,37 @@ router
     .get(protect, getStudentProfile)
     .put(protect, updateStudentProfile);
 
-router.put('/resume', protect, upload.single('resume'), async (req, res, next) => {
-    // We delegate the handler to the controller
-    const { uploadResume } = require('../controllers/studentController');
-    await uploadResume(req, res, next);
+router.put('/resume', protect, (req, res, next) => {
+    upload.single('resume')(req, res, function (err) {
+        if (err) {
+            let message = err.message;
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                message = 'File size limit exceeded. Max limit is 5MB.';
+            }
+            return res.status(400).json({ message });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ message: 'No file uploaded' });
+        }
+
+        const fileExt = path.extname(req.file.originalname).toLowerCase();
+        if (req.file.mimetype !== 'application/pdf' || fileExt !== '.pdf') {
+            // Delete invalid non-PDF file from disk
+            if (fs.existsSync(req.file.path)) {
+                try {
+                    fs.unlinkSync(req.file.path);
+                } catch (unlinkErr) {
+                    console.error('Failed to delete invalid resume file:', unlinkErr.message);
+                }
+            }
+            return res.status(400).json({ message: 'Only PDFs are allowed' });
+        }
+
+        // Delegate to the controller
+        const { uploadResume } = require('../controllers/studentController');
+        uploadResume(req, res, next).catch(next);
+    });
 });
 
 // Export Students (MUST be before /:id and / to avoid collision if they use router.use/etc)

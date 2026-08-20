@@ -139,10 +139,15 @@ NODE_ENV=development
 
 ## 🧪 Testing
 
-Run automated Playwright E2E tests:
-
+### Backend Unit & Integration Security Test Suite
 ```bash
-# Execute end-to-end integration tests
+cd backend
+npm test
+```
+
+### Frontend & End-to-End Playwright Integration Tests
+```bash
+# Execute Playwright headless E2E test suite
 npx playwright test
 
 # Execute Playwright UI test runner

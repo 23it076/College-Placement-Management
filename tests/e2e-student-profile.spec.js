@@ -55,7 +55,7 @@ test('full flow: signup -> profile -> edit -> save', async ({ page }) => {
     await page.getByLabel('Department').fill('Computer Science');
     await page.getByLabel('CGPA').fill('8.75');
     await page.getByLabel(/Skills/).fill('React, Node.js, Python');
-    await page.getByLabel('Password').fill('password123');
+    await page.getByLabel('Password', { exact: true }).fill('password123');
     await page.getByLabel('Confirm Password').fill('password123');
 
     report.steps.push('Filled signup form');
@@ -90,9 +90,9 @@ test('full flow: signup -> profile -> edit -> save', async ({ page }) => {
 
     await page.waitForSelector('h1:has-text("My Profile")', { timeout: 8000 });
 
-    const hasError = await page.locator('.bg-red-500\\/10').isVisible();
+    const hasError = await page.locator('.rounded-2xl.bg-red-500\\/10').isVisible();
     if (hasError) {
-        const errText = await page.locator('.bg-red-500\\/10').textContent();
+        const errText = await page.locator('.rounded-2xl.bg-red-500\\/10').textContent();
         report.failures.push({
             step: 'Load Profile',
             error: 'Profile failed to load',
@@ -114,7 +114,6 @@ test('full flow: signup -> profile -> edit -> save', async ({ page }) => {
     await page.getByLabel('Department').fill('Information Technology');
     await page.getByLabel('CGPA').fill('9.2');
     await page.getByLabel(/Skills/).fill('React, Node.js, Python, MongoDB');
-    await page.getByLabel(/Resume URL/).fill('https://example.com/resume.pdf');
 
     report.steps.push('Edited all fields');
 
@@ -124,8 +123,9 @@ test('full flow: signup -> profile -> edit -> save', async ({ page }) => {
 
     await page.waitForTimeout(2500);
 
-    const saveErr = await page.locator('.bg-red-500\\/10').textContent().catch(() => '');
-    if (saveErr) {
+    const hasSaveErr = await page.locator('.rounded-2xl.bg-red-500\\/10').isVisible();
+    if (hasSaveErr) {
+        const saveErr = await page.locator('.rounded-2xl.bg-red-500\\/10').textContent();
         report.failures.push({
             step: 'Save Profile',
             error: 'Save failed',

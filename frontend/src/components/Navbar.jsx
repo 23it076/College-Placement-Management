@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, User, LayoutDashboard, Briefcase, Building2 } from 'lucide-react';
+import { LogOut, User, LayoutDashboard, Briefcase, Building2, Target, Trophy, FileText, Megaphone, MessageSquare, BarChart2 } from 'lucide-react';
 
 const Navbar = () => {
     const { user, logout } = useAuth();
@@ -34,11 +34,41 @@ const Navbar = () => {
                             <Building2 size={16} />
                             {user?.role === 'admin' ? 'Manage Companies' : 'Companies'}
                         </Link>
+                        <Link to="/practice" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                            <Target size={16} className="text-indigo-400" />
+                            Practice Hub
+                        </Link>
+                        <Link to="/contests" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                            <Trophy size={16} className="text-amber-400" />
+                            Contests
+                        </Link>
+                        <Link to="/announcements" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                            <Megaphone size={16} className="text-indigo-400" />
+                            Announcements
+                        </Link>
+                        <Link to="/messages" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                            <MessageSquare size={16} className="text-indigo-400" />
+                            Messages
+                        </Link>
+                        <Link to="/analytics" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                            <BarChart2 size={16} className="text-indigo-400" />
+                            Analytics
+                        </Link>
                         {user?.role === 'student' && (
-                            <Link to="/my-applications" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
-                                <Briefcase size={16} />
-                                My Applications
-                            </Link>
+                            <>
+                                <Link to="/resume-analyzer" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                                    <FileText size={16} className="text-emerald-400" />
+                                    Resume Analyzer
+                                </Link>
+                                <Link to="/skill-gap" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                                    <Target size={16} className="text-indigo-400" />
+                                    Career Readiness
+                                </Link>
+                                <Link to="/my-applications" className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                                    <Briefcase size={16} />
+                                    My Applications
+                                </Link>
+                            </>
                         )}
                     </div>
 

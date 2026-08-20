@@ -60,7 +60,8 @@ const AdminDashboard = () => {
                     branchData: branchWisePlacements,
                     companyData: companyWisePlacements
                 });
-                setPendingApps(allApps.filter(a => a.status === 'pending').slice(0, 5));
+                setPendingApps(allApps.filter(a => a.status === 'Applied' || a.status === 'pending').slice(0, 5));
+
             } catch (error) {
                 console.error('Error fetching admin dashboard data:', error);
             } finally {
@@ -108,7 +109,7 @@ const AdminDashboard = () => {
                 <Card className="p-8">
                     <h3 className="text-xl font-bold mb-6">Placed vs Unplaced</h3>
                     <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <PieChart>
                                 <Pie
                                     data={analytics.pieData}
@@ -135,7 +136,7 @@ const AdminDashboard = () => {
                 <Card className="p-8">
                     <h3 className="text-xl font-bold mb-6">Department Placements</h3>
                     <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <BarChart data={analytics.branchData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
                                 <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
@@ -154,7 +155,7 @@ const AdminDashboard = () => {
                 <Card className="p-8">
                     <h3 className="text-xl font-bold mb-6">Company Placements</h3>
                     <div className="h-[300px] w-full">
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                             <BarChart data={analytics.companyData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
                                 <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
